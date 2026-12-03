@@ -1,0 +1,30 @@
+# Python & Secrets
+backend/.venv/
+backend/.env
+**/__pycache__/
+*.pyc
+*.pyo
+
+# Data & Runtime State
+data/
+deploy/nas-data/
+deploy/ts-state/
+deploy/.env.nas
+
+# Node & Frontend Build
+frontend/node_modules/
+frontend/dist/
+
+# Android Build Outputs
+frontend/android/.gradle/
+frontend/android/build/
+frontend/android/app/build/
+frontend/android/local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# OS / IDE
+.DS_Store
+Thumbs.db

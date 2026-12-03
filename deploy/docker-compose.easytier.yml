@@ -1,0 +1,37 @@
+# 备选方案：极空间 NAS + EasyTier（国内中继快，无需海外 DERP）
+services:
+  raz-api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: raz-reader-runtime:latest
+    container_name: raz-api
+    restart: unless-stopped
+    env_file:
+      - .env.nas
+    environment:
+      - SERVER_MODE=runtime
+      - DATA_DIR=/data
+      - APP_PORT=8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./nas-data:/data
+
+  raz-easytier:
+    image: easytier/easytier:latest
+    container_name: raz-easytier
+    restart: unless-stopped
+    network_mode: "service:raz-api"
+    command:
+      - --network-name
+      - ${EASYTIER_NETWORK_NAME:-raz-family}
+      - --network-secret
+      - ${EASYTIER_NETWORK_SECRET:-change-me-secret}
+      - --ipv4
+      - 10.144.144.10
+      - --no-tun
+      - --peers
+      - tcp://public.easytier.cn:11010
+      - --proxy-networks
+      - 127.0.0.1/32

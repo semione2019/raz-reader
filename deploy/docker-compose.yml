@@ -1,0 +1,41 @@
+services:
+  raz-api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: raz-reader-runtime:latest
+    container_name: raz-api
+    restart: unless-stopped
+    env_file:
+      - .env.nas
+    environment:
+      - SERVER_MODE=runtime
+      - DATA_DIR=/data
+      - APP_PORT=8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./nas-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  raz-tailscale:
+    image: tailscale/tailscale:latest
+    container_name: raz-tailscale
+    restart: unless-stopped
+    network_mode: "service:raz-api"
+    depends_on:
+      raz-api:
+        condition: service_healthy
+    environment:
+      - TS_AUTHKEY=${TS_AUTHKEY}
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_USERSPACE=true
+      - TS_HOSTNAME=raz-reader
+      - TS_SERVE_CONFIG=/config/ts-serve.json
+    volumes:
+      - ./ts-state:/var/lib/tailscale
+      - ./ts-serve.json:/config/ts-serve.json:ro
