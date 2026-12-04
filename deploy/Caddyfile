@@ -1,0 +1,6 @@
+# 默认关闭响应缓冲，确保 AI 点评 SSE 流（tip-stream）实时下发
+{$RAZ_DOMAIN::80} {
+	reverse_proxy raz-api:8000 {
+		flush_interval -1
+	}
+}

@@ -9,6 +9,8 @@ backend/.env
 data/
 deploy/nas-data/
 deploy/ts-state/
+deploy/caddy-data/
+deploy/caddy-config/
 deploy/.env.nas
 
 # Node & Frontend Build

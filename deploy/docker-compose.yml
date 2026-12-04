@@ -30,8 +30,9 @@ services:
     depends_on:
       raz-api:
         condition: service_healthy
+    env_file:
+      - .env.nas
     environment:
-      - TS_AUTHKEY=${TS_AUTHKEY}
       - TS_STATE_DIR=/var/lib/tailscale
       - TS_USERSPACE=true
       - TS_HOSTNAME=raz-reader

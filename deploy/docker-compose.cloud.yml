@@ -1,0 +1,41 @@
+services:
+  raz-api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: raz-reader-runtime:latest
+    container_name: raz-api
+    restart: unless-stopped
+    env_file:
+      - .env.nas
+    environment:
+      - SERVER_MODE=runtime
+      - DATA_DIR=/data
+      - APP_PORT=8000
+    expose:
+      - "8000"
+    volumes:
+      - ./nas-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: raz-caddy
+    restart: unless-stopped
+    depends_on:
+      raz-api:
+        condition: service_healthy
+    environment:
+      # 填域名（例如 raz.example.com）会自动申请免费 HTTPS 证书；留空 :80 则以公网 IP HTTP 运行（供安卓 APK 使用）
+      - RAZ_DOMAIN=${RAZ_DOMAIN:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy-data:/data
+      - ./caddy-config:/config
